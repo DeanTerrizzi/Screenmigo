@@ -34,6 +34,26 @@ enum Permissions {
     }
 }
 
+/// Names for the privacy settings as this version of macOS shows them.
+enum SettingsText {
+    private static func atLeast(_ major: Int) -> Bool {
+        ProcessInfo.processInfo.isOperatingSystemAtLeast(OperatingSystemVersion(majorVersion: major, minorVersion: 0, patchVersion: 0))
+    }
+
+    /// "System Settings" from macOS 13, "System Preferences" before.
+    static var app: String { atLeast(13) ? "System Settings" : "System Preferences" }
+
+    static var screenRecording: String { atLeast(15) ? "Screen & System Audio Recording" : "Screen Recording" }
+
+    /// Where a privacy list lives, e.g. "System Settings → Privacy & Security → Accessibility".
+    static func privacyPane(_ list: String) -> String {
+        atLeast(13) ? "System Settings → Privacy & Security → \(list)" : "System Preferences → Security & Privacy → \(list)"
+    }
+
+    /// Up to macOS 12 the privacy lists are locked until you click the padlock.
+    static var unlockStep: String { atLeast(13) ? "" : "click the lock, " }
+}
+
 /// Keeps the Mac's displays awake while a screen is connected (an idle Mac would otherwise
 /// put the virtual display to sleep along with the built-in one, freezing the tablet).
 final class DisplaySleepBlocker {

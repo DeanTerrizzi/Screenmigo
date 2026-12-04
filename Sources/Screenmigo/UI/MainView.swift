@@ -119,7 +119,7 @@ private struct PermissionsCard: View {
 
     /// macOS ties these permissions to one exact build of Screenmigo, so an entry left over from
     /// an earlier build can look ticked yet not apply.
-    static let stillOffHint = "Already ticked but still shown here? Select Screenmigo, remove it with –, then add it again with +."
+    static let stillOffHint = "Already on but still shown here? Select Screenmigo, remove it with –, then add it again with +."
 
     var body: some View {
         Card(title: "Finish setting up", systemImage: "lock.shield", tint: .orange) {
@@ -127,11 +127,11 @@ private struct PermissionsCard: View {
                 PermissionRow(
                     title: "Screen Recording",
                     detail: model.requestedScreenRecording
-                        ? "In System Preferences → Security & Privacy → Screen Recording, click the lock, tick Screenmigo, then click Relaunch. " + PermissionsCard.stillOffHint
+                        ? "In \(SettingsText.privacyPane(SettingsText.screenRecording)), \(SettingsText.unlockStep)turn on Screenmigo, then click Relaunch. " + PermissionsCard.stillOffHint
                         : "Required: this is how Screenmigo sends the extra display to your tablet.",
                     required: true
                 ) {
-                    Button(model.requestedScreenRecording ? "Open System Preferences" : "Allow…") {
+                    Button(model.requestedScreenRecording ? "Open \(SettingsText.app)" : "Allow…") {
                         model.requestScreenRecording()
                     }
                     if model.requestedScreenRecording {
@@ -143,13 +143,13 @@ private struct PermissionsCard: View {
                 PermissionRow(
                     title: "Accessibility",
                     detail: model.requestedAccessibility
-                        ? "In System Preferences → Security & Privacy → Accessibility, click the lock and tick Screenmigo. " + PermissionsCard.stillOffHint
+                        ? "In \(SettingsText.privacyPane("Accessibility")), \(SettingsText.unlockStep)turn on Screenmigo. " + PermissionsCard.stillOffHint
                         : model.touchNeedsAccessibility
                             ? "Your tablet tried to click — allow Accessibility so touches and the pen can control the Mac."
                             : "Optional: lets you click, drag and scroll on the Mac by touching the tablet.",
                     required: false
                 ) {
-                    Button(model.requestedAccessibility ? "Open System Preferences" : "Allow…") {
+                    Button(model.requestedAccessibility ? "Open \(SettingsText.app)" : "Allow…") {
                         model.requestAccessibility()
                     }
                 }
