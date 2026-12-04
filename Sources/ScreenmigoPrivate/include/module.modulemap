@@ -1,0 +1,4 @@
+module ScreenmigoPrivate {
+    header "ScreenmigoPrivate.h"
+    export *
+}
