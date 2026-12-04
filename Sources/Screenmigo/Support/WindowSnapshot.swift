@@ -21,9 +21,19 @@ enum WindowSnapshot {
         }
     }
 
+    /// CGWindowListCreateImage can't be called directly when building with the macOS 15 SDK or
+    /// later, but it still exists at run time; looking it up keeps the project building everywhere.
+    private typealias CreateImage = @convention(c) (CGRect, UInt32, UInt32, UInt32) -> Unmanaged<CGImage>?
+    private static let createImage: CreateImage? = {
+        guard let symbol = dlsym(UnsafeMutableRawPointer(bitPattern: -2), "CGWindowListCreateImage") else { return nil } // RTLD_DEFAULT
+        return unsafeBitCast(symbol, to: CreateImage.self)
+    }()
+
     private static func save(_ window: NSWindow, to path: String) {
-        guard let image = CGWindowListCreateImage(.null, .optionIncludingWindow, CGWindowID(window.windowNumber),
-                                                  [.boundsIgnoreFraming, .bestResolution]),
+        let options = CGWindowImageOption([.boundsIgnoreFraming, .bestResolution]).rawValue
+        guard let createImage = createImage,
+              let image = createImage(.null, CGWindowListOption.optionIncludingWindow.rawValue,
+                                      CGWindowID(window.windowNumber), options)?.takeRetainedValue(),
               let data = NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:]) else {
             Log.error("Couldn't capture the window")
             return
